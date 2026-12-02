@@ -1,0 +1,34 @@
+public class Main {
+
+    static double power(double x, int n) {
+
+        // Base case
+        if (n == 0) {
+            return 1;
+        }
+
+        // Handle negative exponent
+        if (n < 0) {
+            return 1 / power(x, -n);
+        }
+
+        // Calculate x^(n/2) only once
+        double half = power(x, n / 2);
+
+        // If n is even
+        if (n % 2 == 0) {
+            return half * half;
+        }
+
+        // If n is odd
+        return x * half * half;
+    }
+
+    public static void main(String[] args) {
+
+        double x = 2;
+        int n = 10;
+
+        System.out.println(power(x, n));
+    }
+}
