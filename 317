@@ -1,0 +1,54 @@
+
+import java.util.Arrays;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        int[] arr = {1, 7, 5, 9, 2, 12, 3};
+        int k = 2;
+
+        Arrays.sort(arr);
+
+        int i = 0;
+        int j = 1;
+
+        while (j < arr.length) {
+
+            // Avoid comparing the same element
+            if (i == j) {
+                j++;
+                continue;
+            }
+
+            int diff = arr[j] - arr[i];
+
+            if (diff == k) {
+
+                System.out.println(
+                    "(" + arr[i] + ", " + arr[j] + ")"
+                );
+
+                int first = arr[i];
+                int second = arr[j];
+
+                // Skip duplicate values
+                while (i < arr.length && arr[i] == first) {
+                    i++;
+                }
+
+                while (j < arr.length && arr[j] == second) {
+                    j++;
+                }
+
+            } else if (diff < k) {
+
+                j++;
+
+            } else {
+
+                i++;
+            }
+        }
+    }
+}
