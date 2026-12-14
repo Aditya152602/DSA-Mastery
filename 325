@@ -1,0 +1,67 @@
+
+public class Main {
+
+    static int celebrity(int[][] M) {
+
+        int n = M.length;
+
+        // Step 1: Create stack using array
+        int[] stack = new int[n];
+        int top = -1;
+
+        // Step 2: Push all people
+        for (int i = 0; i < n; i++) {
+            stack[++top] = i;
+        }
+
+        // Step 3: Eliminate non-celebrities
+        while (top > 0) {
+
+            int a = stack[top--];
+            int b = stack[top--];
+
+            if (M[a][b] == 1) {
+                // A knows B, so A cannot be celebrity
+                stack[++top] = b;
+            } else {
+                // A does not know B, so B cannot be celebrity
+                stack[++top] = a;
+            }
+        }
+
+        // Step 4: Get possible celebrity
+        if (top == -1) {
+            return -1;
+        }
+
+        int candidate = stack[top];
+
+        // Step 5: Verify candidate
+        for (int i = 0; i < n; i++) {
+
+            if (i != candidate) {
+
+                // Candidate should know nobody
+                // Everyone should know candidate
+                if (M[candidate][i] == 1 ||
+                    M[i][candidate] == 0) {
+
+                    return -1;
+                }
+            }
+        }
+
+        return candidate;
+    }
+
+    public static void main(String[] args) {
+
+        int[][] M = {
+            {0, 1, 1},
+            {0, 0, 1},
+            {0, 0, 0}
+        };
+
+        System.out.println("Celebrity: " + celebrity(M));
+    }
+}
