@@ -1,0 +1,87 @@
+
+import java.util.*;
+
+public class Main {
+
+    public static int orangesRotting(int[][] grid) {
+
+        int m = grid.length;
+        int n = grid[0].length;
+
+        Queue<int[]> queue = new LinkedList<>();
+
+        int fresh = 0;
+        int time = 0;
+
+        // 1. Find all rotten and fresh oranges
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+
+                if (grid[i][j] == 2) {
+                    queue.offer(new int[]{i, j});
+                }
+
+                else if (grid[i][j] == 1) {
+                    fresh++;
+                }
+            }
+        }
+
+        // 2. Four possible directions
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+
+        // 3. Multi-source BFS
+        while (!queue.isEmpty() && fresh > 0) {
+
+            int size = queue.size();
+
+            // Process one complete level
+            for (int i = 0; i < size; i++) {
+
+                int[] current = queue.poll();
+
+                int r = current[0];
+                int c = current[1];
+
+                // Check four neighbours
+                for (int d = 0; d < 4; d++) {
+
+                    int nr = r + dr[d];
+                    int nc = c + dc[d];
+
+                    // Check boundaries and fresh orange
+                    if (nr >= 0 && nr < m &&
+                        nc >= 0 && nc < n &&
+                        grid[nr][nc] == 1) {
+
+                        // Rot the fresh orange
+                        grid[nr][nc] = 2;
+
+                        fresh--;
+
+                        // Add newly rotten orange
+                        queue.offer(new int[]{nr, nc});
+                    }
+                }
+            }
+
+            // One minute has passed
+            time++;
+        }
+
+        // 4. Check if fresh oranges remain
+        return fresh == 0 ? time : -1;
+    }
+
+    public static void main(String[] args) {
+
+        int[][] grid = {
+            {2, 1, 1},
+            {1, 1, 0},
+            {0, 1, 1}
+        };
+
+        System.out.println(orangesRotting(grid));
+    }
+}
