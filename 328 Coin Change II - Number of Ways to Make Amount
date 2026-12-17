@@ -1,0 +1,33 @@
+
+class Solution {
+    public int change(int amount, int[] coins) {
+
+        // DP array
+        int[] dp = new int[amount + 1];
+
+        // One way to make amount 0
+        dp[0] = 1;
+
+        // Process each coin
+        for (int coin : coins) {
+
+            // Update amounts from coin to target
+            for (int i = coin; i <= amount; i++) {
+
+                dp[i] += dp[i - coin];
+            }
+        }
+
+        return dp[amount];
+    }
+
+    public static void main(String[] args) {
+
+        Solution obj = new Solution();
+
+        int[] coins = {1, 2, 5};
+        int amount = 5;
+
+        System.out.println(obj.change(amount, coins));
+    }
+}
