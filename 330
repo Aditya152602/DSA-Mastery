@@ -1,0 +1,80 @@
+
+import java.util.*;
+
+class Solution {
+
+    // Step 1: DFS and store finishing order
+    void dfs1(int node, ArrayList<ArrayList<Integer>> adj,
+              boolean[] visited, Stack<Integer> st) {
+
+        visited[node] = true;
+
+        for (int neighbor : adj.get(node)) {
+            if (!visited[neighbor]) {
+                dfs1(neighbor, adj, visited, st);
+            }
+        }
+
+        // Store after visiting all neighbors
+        st.push(node);
+    }
+
+    // Step 3: DFS on reversed graph
+    void dfs2(int node, ArrayList<ArrayList<Integer>> transpose,
+              boolean[] visited) {
+
+        visited[node] = true;
+
+        for (int neighbor : transpose.get(node)) {
+            if (!visited[neighbor]) {
+                dfs2(neighbor, transpose, visited);
+            }
+        }
+    }
+
+    // Main function
+    public int kosaraju(int V, ArrayList<ArrayList<Integer>> adj) {
+
+        Stack<Integer> st = new Stack<>();
+        boolean[] visited = new boolean[V];
+
+        // STEP 1: Original graph DFS
+        for (int i = 0; i < V; i++) {
+            if (!visited[i]) {
+                dfs1(i, adj, visited, st);
+            }
+        }
+
+        // STEP 2: Reverse the graph
+        ArrayList<ArrayList<Integer>> transpose =
+            new ArrayList<>();
+
+        for (int i = 0; i < V; i++) {
+            transpose.add(new ArrayList<>());
+        }
+
+        for (int i = 0; i < V; i++) {
+            for (int neighbor : adj.get(i)) {
+                transpose.get(neighbor).add(i);
+            }
+        }
+
+        // Reset visited array
+        Arrays.fill(visited, false);
+
+        // STEP 3: DFS according to stack order
+        int count = 0;
+
+        while (!st.isEmpty()) {
+
+            int node = st.pop();
+
+            if (!visited[node]) {
+                dfs2(node, transpose, visited);
+                count++;
+            }
+        }
+
+        return count;
+    }
+}
