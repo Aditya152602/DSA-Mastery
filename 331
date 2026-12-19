@@ -1,0 +1,71 @@
+import java.util.*;
+
+public class TopoSort {
+
+    // ---------- Kahn's Algorithm (BFS) ----------
+    static List<Integer> kahnTopo(int n, int[][] edges) {
+        List<List<Integer>> adj = new ArrayList<>();      // adjacency list
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>()); // one list per node
+        int[] indeg = new int[n];                         // indegree of each node
+
+        for (int[] e : edges) {                           // build graph
+            adj.get(e[0]).add(e[1]);                      // edge u -> v
+            indeg[e[1]]++;                                // v gains one incoming edge
+        }
+
+        Queue<Integer> q = new ArrayDeque<>();            // BFS queue
+        for (int i = 0; i < n; i++)
+            if (indeg[i] == 0) q.offer(i);                // start with all indegree-0 nodes
+
+        List<Integer> order = new ArrayList<>();          // result list
+
+        while (!q.isEmpty()) {                            // BFS loop
+            int u = q.poll();                             // node with no remaining dependencies
+            order.add(u);                                 // place it in the ordering
+            for (int v : adj.get(u)) {                    // "remove" u: relax outgoing edges
+                if (--indeg[v] == 0) q.offer(v);          // all dependencies of v done -> ready
+            }
+        }
+
+        return order.size() == n ? order : new ArrayList<>(); // fewer than n => cycle
+    }
+
+    // ---------- DFS-based Topological Sort ----------
+    static List<Integer> dfsTopo(int n, int[][] edges) {
+        List<List<Integer>> adj = new ArrayList<>();      // adjacency list
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int[] e : edges) adj.get(e[0]).add(e[1]);    // edge u -> v
+
+        int[] state = new int[n];                         // 0 = unvisited, 1 = on path, 2 = finished
+        Deque<Integer> stack = new ArrayDeque<>();        // stack: pushing finished nodes gives reverse post-order
+
+        for (int i = 0; i < n; i++) {                     // handle disconnected components
+            if (state[i] == 0 && !dfs(i, adj, state, stack))
+                return new ArrayList<>();                 // cycle found
+        }
+
+        return new ArrayList<>(stack);                    // ArrayDeque iterates top -> bottom = topo order
+    }
+
+    // returns false if a cycle is detected
+    private static boolean dfs(int u, List<List<Integer>> adj, int[] state, Deque<Integer> stack) {
+        state[u] = 1;                                     // mark "visiting" (on recursion stack)
+        for (int v : adj.get(u)) {
+            if (state[v] == 1) return false;              // back edge => cycle
+            if (state[v] == 0 && !dfs(v, adj, state, stack))
+                return false;                             // propagate cycle detection
+        }
+        state[u] = 2;                                     // fully processed
+        stack.push(u);                                    // push AFTER all descendants
+        return true;
+    }
+
+    // ---------- Test ----------
+    public static void main(String[] args) {
+        int n = 6;
+        int[][] edges = {{5, 2}, {5, 0}, {4, 0}, {4, 1}, {2, 3}, {3, 1}};
+
+        System.out.println("Kahn: " + kahnTopo(n, edges)); // [4, 5, 0, 2, 3, 1]
+        System.out.println("DFS : " + dfsTopo(n, edges));  // [5, 4, 2, 3, 1, 0]
+    }
+}
