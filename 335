@@ -1,0 +1,44 @@
+
+import java.util.*;
+
+public class Main {
+
+    public static void sieve(int n) {
+
+        // Step 1: Create boolean array
+        boolean[] isPrime = new boolean[n + 1];
+
+        // Step 2: Initially mark all numbers as prime
+        Arrays.fill(isPrime, true);
+
+        // 0 and 1 are not prime
+        if (n >= 0) isPrime[0] = false;
+        if (n >= 1) isPrime[1] = false;
+
+        // Step 3: Eliminate multiples of each prime
+        for (int i = 2; i * i <= n; i++) {
+
+            if (isPrime[i]) {
+
+                // Start from i * i
+                for (int j = i * i; j <= n; j += i) {
+                    isPrime[j] = false;
+                }
+            }
+        }
+
+        // Step 4: Print remaining prime numbers
+        for (int i = 2; i <= n; i++) {
+            if (isPrime[i]) {
+                System.out.print(i + " ");
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+
+        int n = 30;
+
+        sieve(n);
+    }
+}
